@@ -36,6 +36,9 @@ def already_published(youtube, title: str):
     return any(needle in x.get("snippet", {}).get("title", "").casefold() for x in recent.get("items", []))
 
 def publish_video(youtube, mp4: Path, title: str, description: str):
+    privacy = os.getenv("YOUTUBE_PRIVACY_STATUS", "unlisted").lower()
+    if privacy not in {"private", "unlisted", "public"}:
+        raise RuntimeError("YOUTUBE_PRIVACY_STATUS must be private, unlisted, or public.")
     body = {
         "snippet": {
             "title": title[:100],
@@ -44,7 +47,7 @@ def publish_video(youtube, mp4: Path, title: str, description: str):
             "categoryId": "27",
             "defaultLanguage": "en"
         },
-        "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}
+        "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False}
     }
     media = MediaFileUpload(str(mp4), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
     request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
