@@ -35,5 +35,6 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
           PUBLISH_ENABLED: ${{ vars.PUBLISH_ENABLED }}
+          YOUTUBE_PRIVACY_STATUS: ${{ vars.YOUTUBE_PRIVACY_STATUS }}
           TTS_VOICE: en-US-AriaNeural
         run: python -m app.daily_publish
