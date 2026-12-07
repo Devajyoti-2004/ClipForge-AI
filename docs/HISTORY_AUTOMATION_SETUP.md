@@ -26,7 +26,8 @@ In GitHub → Settings → Secrets and variables → Actions:
 - `GEMINI_API_KEY`: optional. Enables AI-written narration. Google AI Studio quotas and model availability vary; a free quota is not guaranteed.
 
 **Repository variable**
-- `PUBLISH_ENABLED`: set to `false` while testing. Change to `true` only after a private/unlisted test upload and channel verification. Current scheduled worker publishes public videos when enabled.
+- `PUBLISH_ENABLED`: keep `false` until credentials are added. Set to `true` only when ready to run an upload.
+- `YOUTUBE_PRIVACY_STATUS`: set to `unlisted` for the first real upload test. The worker defaults to `unlisted` if this variable is missing. Change to `public` only after you verify the test video on the correct channel.
 
 The workflow has no Render credentials and does not need them; it runs on GitHub Actions to avoid paying for Render cron execution. The web application itself remains hosted on Render.
 
@@ -38,11 +39,11 @@ The existing Render web app can optionally receive:
 Do not add OAuth client secrets or access tokens to frontend code. Do not commit .env files, client_secret.json, or token JSON.
 
 ## Test before public publishing
-1. Keep PUBLISH_ENABLED=false.
-2. Run the workflow manually; it should safely exit without uploading.
-3. Set up credentials and test a private/unlisted upload using a separate test workflow or temporary privacyStatus=unlisted change.
-4. Verify the uploaded video appears on the intended channel.
-5. Set PUBLISH_ENABLED=true to activate public daily publishing.
+1. Add the `YOUTUBE_TOKEN_JSON` repository secret (and optional `GEMINI_API_KEY`).
+2. Set `YOUTUBE_PRIVACY_STATUS=unlisted` and `PUBLISH_ENABLED=true`.
+3. Run **History Shorts Automation** manually from the Actions tab. This creates one unlisted test video.
+4. Verify the video appears on the intended channel and check its narration, visuals, title, and description.
+5. Only after verification, change `YOUTUBE_PRIVACY_STATUS=public`. The two daily scheduled runs will then publish publicly.
 
 ## Important limits
 - Wikimedia/Wikipedia content is a research starting point, not independent fact verification. Review sources and use the article's cited references before publishing sensitive or disputed history.
