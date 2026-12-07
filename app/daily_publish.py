@@ -72,7 +72,8 @@ async def main():
     job_id = "history-" + now.strftime("%Y%m%d") + "-" + slot
     request = RenderRequest(title=title, script=script, voice=os.getenv("TTS_VOICE", "en-US-AriaNeural"),
                             format="9:16", quality="720p", visual_mode="cards")
-    JOBS[job_id] = {"job_id": job_id, "status": "running", "stage": "Scheduled history video", "progress": 0, "current_scene": 0, "total_scenes": 0}\n    mp4, captions, duration, scenes = await build_video(job_id, request)
+    JOBS[job_id] = {"job_id": job_id, "status": "running", "stage": "Scheduled history video", "progress": 0, "current_scene": 0, "total_scenes": 0}
+    mp4, captions, duration, scenes = await build_video(job_id, request)
     if duration < 25 or duration > 70:
         raise RuntimeError(f"Generated narration duration {duration:.1f}s is outside the 25-70 second safety range.")
     description = f"{script}\n\nResearch source: {research['source_url']}\n\n#History #Documentary #Shorts"
