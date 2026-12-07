@@ -27,7 +27,7 @@ jobs:
           import os
           from app.main import app
           from app.history_studio import research_topic, create_script
-          paths = {route.path for route in app.routes}
+          paths = set(app.openapi()["paths"].keys())
           assert "/api/history/status" in paths
           assert "/api/history/research" in paths
           assert "/api/history/draft" in paths
