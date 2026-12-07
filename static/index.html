@@ -28,6 +28,18 @@ main{max-width:1240px;margin:38px auto;padding:0 22px}.hero{text-align:center;ma
 <div class="features"><div class="feature"><strong>🎙️ AI voice</strong><span>Text-to-speech narration</span></div><div class="feature"><strong>📱 Social-ready</strong><span>Vertical, square, landscape</span></div><div class="feature"><strong>💬 Captions</strong><span>SRT subtitle file</span></div></div>
 <p class="hint">This live preview shows each designed scene card as it is generated. The final MP4 and captions become available when rendering finishes. Fast mode uses designed scene cards. Gemini mode generates actual short animated video clips.</p></aside>
 </div>
+<section class="panel" style="margin-top:20px" id="historyStudio">
+<h2>🏛️ History Shorts Research Studio</h2>
+<p class="sub">Find a real historical or restoration story, draft a 30–60 second English narration, and inspect its source before scheduling.</p>
+<div class="row"><div><label for="historyCategory">Story category</label><select id="historyCategory"><option value="history">History and mysteries</option><option value="restoration">Restoration and heritage</option></select></div><div style="display:flex;align-items:end"><button class="btn" id="researchBtn" type="button" style="margin:0">✦ Research a story</button></div></div>
+<div class="hint" id="historyStatus">Checking research and publishing configuration…</div>
+<div id="historyResult" style="display:none;margin-top:18px;border:1px solid #3c4564;border-radius:14px;padding:18px;background:#0b1222">
+<h3 id="historyTitle" style="margin:0 0 8px"></h3><a id="historySource" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);font-size:13px">Open research source ↗</a>
+<label for="historyScript">Generated narration (review before use)</label><textarea id="historyScript" style="min-height:180px"></textarea>
+<button class="btn" id="useHistoryScript" type="button">Use this script in the video editor</button>
+</div>
+<p class="hint">Research drafts do not publish automatically. The scheduled publisher runs from GitHub Actions only after credentials are configured and PUBLISH_ENABLED is set to true.</p>
+</section>
 </main><footer>ClipForge AI · Built for creators · Review rights to all content before publishing.</footer>
 <script>
 const form=document.getElementById('form'),title=document.getElementById('title'),script=document.getElementById('script'),format=document.getElementById('format'),button=document.getElementById('generate'),status=document.getElementById('status'),result=document.getElementById('result');
@@ -59,4 +71,31 @@ form.addEventListener('submit',async e=>{
   }
  }catch(err){status.textContent='Error: '+err.message;document.getElementById('liveStage').textContent='Generation stopped';}
  finally{button.disabled=false;button.textContent='✦ Generate my video'}
-});</script></body></html>
+});
+// History Research Studio UI
+const researchBtn=document.getElementById('researchBtn');
+researchBtn.addEventListener('click',async()=>{
+ researchBtn.disabled=true;researchBtn.textContent='⏳ Researching…';
+ const category=document.getElementById('historyCategory').value;
+ const statusBox=document.getElementById('historyStatus');
+ try{
+  const response=await fetch('/api/history/draft',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category,offset:Math.floor(Date.now()/86400000)%1000})});
+  const data=await response.json();if(!response.ok)throw new Error(data.detail||'Research request failed');
+  document.getElementById('historyTitle').textContent=data.title;
+  document.getElementById('historySource').href=data.source_url;
+  document.getElementById('historyScript').value=data.script;
+  document.getElementById('historyResult').style.display='block';
+  statusBox.textContent='Draft ready. Verify the source and review every factual claim before publishing.';
+ }catch(err){statusBox.textContent='Research error: '+err.message;}
+ finally{researchBtn.disabled=false;researchBtn.textContent='✦ Research a story';}
+});
+document.getElementById('useHistoryScript').addEventListener('click',()=>{
+ document.getElementById('title').value=document.getElementById('historyTitle').textContent;
+ document.getElementById('title').dispatchEvent(new Event('input'));
+ document.getElementById('script').value=document.getElementById('historyScript').value;
+ document.getElementById('script').dispatchEvent(new Event('input'));
+ window.scrollTo({top:0,behavior:'smooth'});
+});
+(async()=>{try{const r=await fetch('/api/history/status');const d=await r.json();document.getElementById('historyStatus').textContent='Research: Wikipedia REST · English · 30–60 seconds · Gemini text: '+(d.gemini_configured?'configured':'optional / not configured')+' · YouTube OAuth: '+(d.youtube_configured?'configured':'not configured')+' · Public publishing: '+(d.publishing_enabled?'enabled':'disabled');}catch(e){document.getElementById('historyStatus').textContent='History Studio status is unavailable until the updated app is deployed.';}})();
+
+</script></body></html>

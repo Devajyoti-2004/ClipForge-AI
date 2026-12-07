@@ -23,7 +23,9 @@ STATIC = ROOT / "static"
 OUTPUTS = ROOT / "outputs"
 OUTPUTS.mkdir(exist_ok=True)
 STATIC.mkdir(exist_ok=True)
-app = FastAPI(title="ClipForge AI", version="0.3.0")
+app = FastAPI(title="ClipForge AI", version="0.4.0")
+from app.history_studio import router as history_router
+app.include_router(history_router)
 JOBS = {}
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 

@@ -5,3 +5,7 @@ __pycache__/
 outputs/*
 !outputs/.gitkeep
 .DS_Store
+client_secret.json
+token.json
+youtube_token.json
+*.credentials.json
